@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Blabium – Proxy Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<style>
+:root{--bg:#0b0b0d;--card:#151518;--muted:#9aa0a6;--accent:#4c65ff;--text:#eaeaea;}
+[data-theme="light"]{--bg:#f6f7fb;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--text:#0b1220;}
+[data-theme="neon"]{--bg:#050007;--card:#0d0011;--muted:#9f7cff;--accent:#ff4cf0;--text:#fff0ff;}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,system-ui,Arial;background:var(--bg);color:var(--text);}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-right:1px solid rgba(255,255,255,0.03);padding:18px;}
+.brand{font-weight:900;font-size:18px;margin-bottom:14px;display:flex;gap:8px;align-items:center;}
+.nav{display:flex;flex-direction:column;gap:8px;}
+.nav button{background:transparent;color:var(--text);border:none;text-align:left;padding:10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;}
+.nav button.active{background:rgba(76,101,255,0.12);}
+.nav button:hover{background:rgba(76,101,255,0.08);}
+.main{flex:1;padding:20px;}
+.search input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:var(--text);}
+.btn{padding:8px 12px;border-radius:10px;border:none;cursor:pointer;background:var(--accent);color:white;font-weight:700;}
+.small{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);color:var(--text);cursor:pointer;}
+.input-box{background:var(--card);padding:14px;border-radius:12px;display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+.input-box input, .input-box select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text);}
+.proxy-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.proxy-card{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,0.03);}
+.proxy-card img{width:100%;height:110px;object-fit:cover;border-radius:8px;}
+.meta{display:flex;justify-content:space-between;align-items:center;}
+.tags{font-size:12px;color:var(--muted);}
+.card-actions{display:flex;gap:8px;}
+iframe{width:100%;border:none;border-radius:8px;}
+.page{display:none;}
+.page.active{display:block;}
+footer{margin-top:20px;color:var(--muted);font-size:13px;}
+@media(max-width:800px){.sidebar{display:none}}
+.embed-container {display: flex; flex-direction: column; gap: 8px;}
+.embed-container button {align-self: flex-start;}
+#loading {position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#eaeaea;}
+.logo-container {display:flex;flex-direction:column;align-items:center;gap:10px;}
+.logo-star {width:150px;height:150px;fill:#9aa0a6;}
+.logo-text {font-family:'UnifrakturCook',cursive;font-size:48px;color:#9aa0a6;}
+.logo-subtext {font-family:'UnifrakturCook',cursive;font-size:24px;color:#9aa0a6;}
+#splash {margin:20px 0;font-size:16px;color:#eaeaea;}
+.loading-bar {width:300px;height:4px;background:linear-gradient(to right, var(--accent) 0%, var(--accent) 50%, transparent 50%);background-size:200% 100%;animation:load 2s linear infinite;}
+@keyframes load {0%{background-position:0 0;}100%{background-position:-600px 0;}}
+</style>
+</head>
+<body data-theme="dark">
+<div id="loading">
+<div class="logo-container">
+<svg class="logo-star" viewBox="0 0 576 512"><path d="M381.2 150.3L524.9 171.5C536.8 173.2 546.8 181.6 550.6 193.1C554.4 204.7 551.3 217.3 542.7 225.9L438.5 328.1L463.1 474.7C465.1 486.7 460.2 498.9 450.2 506C440.3 513.1 427.2 512 418.9 504.3L288.1 372.3L157.4 504.3C149.1 512 135.9 513.1 126 506C116.1 498.9 111.1 486.7 113.2 474.7L137.8 328.1L33.58 225.9C24.97 217.3 21.91 204.7 25.69 193.1C29.46 181.6 39.43 173.2 51.42 171.5L195 150.3L259.4 17.97C264.7 6.954 275.9-.0391 288.1-.0391C300.4 -.0391 311.6 6.954 316.9 17.97L381.2 150.3z"/></svg>
+<div class="logo-text">Blabium</div>
+<div class="logo-subtext">Stay Fresh</div>
+</div>
+<p id="splash"></p>
+<div class="loading-bar"></div>
+</div>
+<div class="app">
+<aside class="sidebar">
+<div class="brand"><i class="fa-solid fa-circle" style="color:var(--accent);font-size:14px;"></i> Blabium</div>
+<div class="nav" role="navigation">
+<button data-view="home" class="active"><i class="fa-solid fa-house"></i> Home</button>
+<button data-view="proxies"><i class="fa-solid fa-globe"></i> Proxies</button>
+<button data-view="movies"><i class="fa-solid fa-film"></i> Movies and Shows</button>
+<button data-view="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+</div>
+</aside>
+<main class="main">
+<div id="page-home" class="page active">
+<h2>Welcome to Blabium</h2>
+<p>Quick access to your proxies and movies.</p>
+</div>
+<!-- Proxies Page -->
+<div id="page-proxies" class="page">
+<h2>Proxies</h2>
+<div class="input-box">
+<input id="proxyName" placeholder="Name (required)" />
+<input id="proxyURL" placeholder="URL (required)" />
+<input id="proxyIMG" placeholder="Image URL (optional)" />
+<select id="proxyCat"><option value="Proxies">Proxies</option><option value="Games">Games</option><option value="Tools">Tools</option><option value="Popular">Popular</option></select>
+<button id="addBtn" class="btn">Add Proxy</button>
+</div>
+<div class="search"><input id="searchBox" placeholder="Search proxies..." /></div>
+<div class="proxy-list" id="proxyList"></div>
+<!-- Built-in Proxy Embed -->
+<h3 style="margin-top:20px;">Built-in Proxy</h3>
+<div class="embed-container">
+<iframe id="proxy-iframe" src="https://tysm.axsetubal.pt/" height="400" allow="fullscreen"></iframe>
+<button class="small" onclick="document.getElementById('proxy-iframe').requestFullscreen()">Fullscreen</button>
+</div>
+</div>
+<!-- Movies and Shows Page -->
+<div id="page-movies" class="page">
+<h2>Movies and Shows</h2>
+<div class="embed-container">
+<iframe id="movies-iframe" src="https://watch.vidora.su/" height="500" allow="fullscreen"></iframe>
+<button class="small" onclick="document.getElementById('movies-iframe').requestFullscreen()">Fullscreen</button>
+</div>
+</div>
+<!-- Settings Page -->
+<div id="page-settings" class="page">
+<h2>Settings</h2>
+<button id="themeToggle" class="btn">Toggle Theme</button>
+<button id="clearAll" class="btn" style="background:#ff4c4c;">Clear All Proxies</button>
+</div>
+<footer>Blabium — your portable proxy/bookmark manager</footer>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  // Loading screen splash texts
+  const splashes = [
+    'Loading the blab...',
+    'Preparing proxies...',
+    'Fetching fresh content...',
+    'Stay fresh, loading...',
+    'Blabium awakening...'
+  ];
+  const splashElement = document.getElementById('splash');
+  splashElement.textContent = splashes[Math.floor(Math.random() * splashes.length)];
+  
+  // Navigation
+  const pages={home:document.getElementById('page-home'),proxies:document.getElementById('page-proxies'),movies:document.getElementById('page-movies'),settings:document.getElementById('page-settings')};
+  document.querySelectorAll('.nav button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      Object.values(pages).forEach(p=>p.classList.remove('active'));
+      pages[b.dataset.view].classList.add('active');
+    });
+  });
+  // Proxy logic
+  const proxyList=document.getElementById('proxyList');
+  const addBtn=document.getElementById('addBtn');
+  const searchBox=document.getElementById('searchBox');
+  let proxies=JSON.parse(localStorage.getItem('proxies')||'[]');
+  function renderProxies(filter=''){
+    proxyList.innerHTML='';
+    proxies.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).forEach((p,i)=>{
+      const card=document.createElement('div');
+      card.className='proxy-card';
+      card.innerHTML=`
+        ${p.img ? `<img src="${p.img}" alt="${p.name}">` : ''}
+        <div class="meta"><strong>${p.name}</strong><span class="tags">${p.cat}</span></div>
+        <div class="card-actions">
+          <a href="${p.url}" target="_blank" class="small">Open</a>
+          <button class="small delete-btn" data-index="${i}">Delete</button>
+        </div>`;
+      proxyList.appendChild(card);
+    });
+  }
+  addBtn.addEventListener('click',()=>{
+    const name=document.getElementById('proxyName').value.trim();
+    const url=document.getElementById('proxyURL').value.trim();
+    const img=document.getElementById('proxyIMG').value.trim();
+    const cat=document.getElementById('proxyCat').value;
+    if(!name||!url)return alert('Name and URL are required!');
+    proxies.push({name,url,img,cat});
+    localStorage.setItem('proxies',JSON.stringify(proxies));
+    renderProxies();
+    document.getElementById('proxyName').value='';
+    document.getElementById('proxyURL').value='';
+    document.getElementById('proxyIMG').value='';
+    window.open(url, '_blank');
+  });
+  proxyList.addEventListener('click',e=>{
+    if(e.target.classList.contains('delete-btn')){
+      const index=e.target.dataset.index;
+      proxies.splice(index,1);
+      localStorage.setItem('proxies',JSON.stringify(proxies));
+      renderProxies(searchBox.value);
+    }
+  });
+  searchBox.addEventListener('input',()=>renderProxies(searchBox.value));
+  renderProxies();
+  // Drag-and-drop
+  if(proxyList){
+    new Sortable(proxyList,{animation:150,onEnd:function(evt){
+      const[moved]=proxies.splice(evt.oldIndex,1);
+      proxies.splice(evt.newIndex,0,moved);
+      localStorage.setItem('proxies',JSON.stringify(proxies));
+    }});
+  }
+  // Theme toggle
+  const themes=['dark','light','neon'];let currentTheme=0;
+  document.getElementById('themeToggle').addEventListener('click',()=>{
+    currentTheme=(currentTheme+1)%themes.length;
+    document.body.dataset.theme=themes[currentTheme];
+  });
+  // Clear all
+  document.getElementById('clearAll').addEventListener('click',()=>{
+    if(confirm('Clear all proxies?')){
+      proxies=[];localStorage.removeItem('proxies');renderProxies();
+    }
+  });
+});
+// Hide loading screen after everything is loaded
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+  }, 2000); // Simulate loading time, adjust as needed
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+<script>
+VANTA.GLOBE({
+  el: "body",
+  mouseControls: true,
+  touchControls: true,
+  gyroControls: false,
+  minHeight: 200.00,
+  minWidth: 200.00,
+  scale: 1.00,
+  scaleMobile: 1.00,
+  color: 0xe9f3f5,
+  size: 0.90,
+  backgroundColor: 0x232225
+})
+</script>
+</body>
+</html>
